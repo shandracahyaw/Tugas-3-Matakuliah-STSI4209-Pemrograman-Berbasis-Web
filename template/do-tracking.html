@@ -1,0 +1,475 @@
+<div class="space-y-6">
+  <!-- Title & Controls Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Pelacakan Delivery Order (DO)</h2>
+      <p class="text-xs text-slate-500 mt-1">Lacak status distribusi paket bahan ajar mahasiswa Universitas Terbuka secara real-time.</p>
+    </div>
+    
+    <!-- Action button to toggle Form Input DO Baru -->
+    <button 
+      @click="toggleFormDO"
+      class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#002d72] text-white text-xs font-semibold rounded-lg hover:bg-[#001f52] shadow-sm transition-all focus:ring-2 focus:ring-blue-100"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      {{ showFormDO ? 'Tutup Form DO' : 'Input DO Baru' }}
+    </button>
+  </div>
+
+  <!-- SEARCH CONTROLS -->
+  <div class="bg-white rounded-xl p-4 shadow-2xs border border-slate-100 flex flex-col md:flex-row gap-4 items-center justify-between">
+    <div class="relative w-full md:max-w-md shrink-0">
+      <!-- Search Input with Enter key binding & Magnifying Glass -->
+      <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </span>
+      <input 
+        v-model="searchQuery"
+        type="text" 
+        placeholder="Cari berdasarkan Nomor DO atau NIM... (Tekan Enter)"
+        @keydown.enter="submitSearch"
+        @keydown.esc="clearSearch"
+        class="w-full text-xs rounded-lg border border-slate-300 bg-white pl-9 pr-8 py-2.5 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+      />
+      <!-- Escape guide or Clear locator -->
+      <div v-if="searchQuery" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+        <button @click="clearSearch" class="text-[10px] bg-slate-100 border text-slate-500 font-bold px-1.5 py-0.5 rounded-md hover:bg-slate-200">ESC</button>
+      </div>
+    </div>
+
+    <!-- Right Side Indicator Summary -->
+    <div class="text-[11px] text-slate-400 font-semibold flex items-center gap-4 w-full md:w-auto justify-end border-t md:border-t-0 pt-2.5 md:pt-0">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Selesai
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Transit
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span> Diproses
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Gagal
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM TAMBAH INPUT DO BARU -->
+  <div v-show="showFormDO" class="bg-slate-50 border border-slate-100 p-5 rounded-xl shadow-xs animate-in slide-in-from-top-4 duration-200">
+    <div class="border-b border-slate-200 pb-3 mb-4 flex items-center justify-between">
+      <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#002d72]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 11V3h4m0 0l-4-4m4 4l-4 4M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Formulir Input Delivery Order Baru
+      </h3>
+      <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#ffcc00] text-slate-900 font-bold font-mono">
+        No DO Otomatis: {{ nextDONumber }}
+      </span>
+    </div>
+
+    <div v-if="formErr" class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-start gap-2">
+      <svg class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div>
+        <p class="font-bold">Kesalahan Pengisian:</p>
+        <p v-text="formErr"></p>
+      </div>
+    </div>
+
+    <!-- Form row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">NIM Mahasiswa</label>
+        <input 
+          v-model="newDO.nim" 
+          type="text" 
+          placeholder="Contoh: 043210777" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">Nama Penerima</label>
+        <input 
+          v-model="newDO.nama" 
+          type="text" 
+          placeholder="Nama Mahasiswa Lengkap" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">Ekspedisi Kurir</label>
+        <select 
+          v-model="newDO.ekspedisi"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        >
+          <option value="">-- Pilih Ekspedisi --</option>
+          <option value="JNE Regular">JNE Regular</option>
+          <option value="JNE Express">JNE Express</option>
+          <option value="PT Temprina Indonesia">PT Temprina Indonesia</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">UPBJJ-UT Daerah</label>
+        <select 
+          v-model="newDO.daerah"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        >
+          <option value="">-- Pilih UPBJJ-UT --</option>
+          <option value="UT Makassar">UT Makassar</option>
+          <option value="UT Jakarta">UT Jakarta</option>
+          <option value="UT Surabaya">UT Surabaya</option>
+          <option value="UT Bandung">UT Bandung</option>
+          <option value="UT Medan">UT Medan</option>
+          <option value="UT Denpasar">UT Denpasar</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">Pilih Paket Bahan Ajar</label>
+        <select 
+          v-model="newDO.paketId"
+          @change="onSelectPaket"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        >
+          <option value="">-- Pilih Paket --</option>
+          <option v-for="pkt in paketList" :value="pkt.id" :key="pkt.id">
+            [{{ pkt.id }}] {{ pkt.nama }}
+          </option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">Tanggal Kirim</label>
+        <input 
+          v-model="newDO.tanggalKirimInput" 
+          type="date"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">Total Harga (Otomatis)</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-semibold text-slate-400">Rp</span>
+          <input 
+            type="text" 
+            :value="selectedPaketValue ? selectedPaketValue.harga : 0" 
+            disabled 
+            class="w-full text-xs font-bold rounded-lg border border-slate-200 bg-slate-100 pl-8 pr-3 py-2 text-slate-700 focus:outline-hidden"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- DYNAMIC DETAIL VIEW: Shows package details immediately beneath dropdown -->
+    <div v-if="selectedPaketValue" class="mt-4 p-3 bg-white border border-slate-200 rounded-lg shadow-2xs animate-in fade-in duration-150">
+      <h4 class="text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-blue-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        Isi Detail {{ selectedPaketValue.nama }}:
+      </h4>
+      <ul class="text-[11px] text-slate-500 font-semibold space-y-1 list-disc list-inside pl-1">
+        <li v-for="item in selectedPaketValue.items" :key="item" v-text="item"></li>
+      </ul>
+    </div>
+
+    <!-- Action panel -->
+    <div class="mt-4 flex justify-end gap-2.5">
+      <button 
+        @click="resetDOForm"
+        class="cursor-pointer text-xs rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+      >
+        Batalkan
+      </button>
+      <button 
+        @click="submitDOForm"
+        class="cursor-pointer text-xs rounded-lg bg-[#002d72] text-white px-5 py-2 font-semibold hover:bg-[#001f52] transition-all shadow-md flex items-center gap-1.5"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Simpan Data DO
+      </button>
+    </div>
+  </div>
+
+  <!-- TIMELINE LIST CARDS (At least 5) -->
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+    
+    <!-- LEFT PANEL: DO Cards list column(s) -->
+    <div :class="activeNoDO ? 'xl:col-span-1 space-y-4' : 'xl:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6'">
+      
+      <!-- Active selection panel / Search query indicator -->
+      <div :class="activeNoDO ? '' : 'md:col-span-2'" class="flex items-center justify-between bg-blue-50/80 px-3.5 py-2.5 rounded-lg border border-blue-100/50" v-if="hasActiveFilter">
+        <div class="text-xs font-semibold text-[#00479b] flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#00479b] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Cari: <span class="font-extrabold text-blue-900">"{{ activeSearchQuery }}"</span>
+        </div>
+        <button @click="clearSearch" class="cursor-pointer text-xs font-bold text-[#00479b] hover:underline">Semua ({{ items.length }})</button>
+      </div>
+
+      <!-- No results container -->
+      <div v-if="filteredItems.length === 0" :class="activeNoDO ? '' : 'md:col-span-2'" class="bg-white p-12 text-center rounded-xl border border-slate-100 shadow-2xs">
+        <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h4 class="font-bold text-slate-800 text-xs text-center">Nomor DO atau NIM Tidak Ditemukan</h4>
+        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed text-center">Gunakan kata kunci pencarian yang tepat.</p>
+      </div>
+
+      <!-- Loop DO cards -->
+      <div 
+        v-for="doItem in filteredItems" 
+        :key="doItem.noDO" 
+        class="bg-white rounded-xl border p-5 transition-all duration-300 flex flex-col gap-4 relative overflow-hidden"
+        :class="[
+          isExpanded(doItem.noDO) ? 'ring-2 ring-[#00479b] border-transparent bg-slate-50/45 shadow-md scale-[0.98]' : 'border-slate-100 shadow-sm hover:shadow-md hover:-translate-y-0.5'
+        ]"
+      >
+        <!-- Top banner accent border based on status -->
+        <div 
+          class="absolute top-0 left-0 right-0 h-1"
+          :class="{
+            'bg-emerald-500': doItem.status === 'selesai',
+            'bg-rose-500': doItem.status === 'gagal',
+            'bg-orange-500': doItem.status === 'transit',
+            'bg-yellow-400': doItem.status === 'proses'
+          }"
+        ></div>
+
+        <!-- Header: No DO & Status Badge -->
+        <div class="flex items-center justify-between gap-2 border-b border-slate-50 pb-2.5">
+          <div>
+            <span class="text-[9px] font-bold text-slate-400 block uppercase tracking-wider">Nomor Delivery Order</span>
+            <h3 class="text-xs font-bold text-slate-800 font-mono tracking-tight flex items-center flex-wrap gap-1.5">
+              <span>{{ doItem.noDO }}</span>
+              <span class="text-slate-300 font-sans font-normal">-</span>
+              <span class="bg-[#002d72] text-white px-2.5 py-0.5 rounded-full text-[9px] font-extrabold tracking-wide font-sans uppercase shrink-0">
+                {{ getRegionName(doItem) }}
+              </span>
+              <!-- Copy button -->
+              <button @click.stop="copyDO(doItem.noDO)" class="text-slate-300 hover:text-slate-600 focus:outline-hidden" title="Salin nomor DO">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+              </button>
+            </h3>
+          </div>
+          
+          <ba-status-badge mode="do" :status="doItem.status"></ba-status-badge>
+        </div>
+
+        <!-- Meta info -->
+        <div class="bg-slate-50/70 rounded-xl p-3 text-[11px] text-slate-600 space-y-1.5 border border-slate-200/40">
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-1 font-medium text-slate-700">
+            <div>
+              <span class="text-[9px] text-slate-400 block font-bold uppercase">NIM Mahasiswa</span>
+              <span class="font-mono text-slate-800" v-text="doItem.nim"></span>
+            </div>
+            <div>
+              <span class="text-[9px] text-slate-400 block font-bold uppercase">Nama Penerima</span>
+              <span class="text-slate-800 truncate block text-xs" v-text="doItem.nama"></span>
+            </div>
+            <div>
+              <span class="text-[9px] text-slate-400 block font-bold uppercase">Ekspedisi</span>
+              <span class="text-slate-800 truncate block text-xs" :title="doItem.ekspedisi">{{ doItem.ekspedisi }}</span>
+            </div>
+            <div>
+              <span class="text-[9px] text-slate-400 block font-bold uppercase">Tanggal Kirim</span>
+              <span class="text-slate-800">{{ doItem.tanggalKirim }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle Info Selengkapnya button -->
+        <button 
+          @click="toggleExpand(doItem.noDO)"
+          class="cursor-pointer w-full py-1.5 px-3 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition-all focus:outline-hidden text-center"
+          :class="isExpanded(doItem.noDO) ? 'bg-[#00479b] text-white hover:bg-[#00387a]' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700'"
+        >
+          <span>{{ isExpanded(doItem.noDO) ? 'Tutup Detail Samping' : 'Info Selengkapnya' }}</span>
+          <svg 
+            class="w-3.5 h-3.5 transition-transform duration-200 stroke-2" 
+            :class="isExpanded(doItem.noDO) ? '-rotate-90 text-white' : 'text-slate-500'" 
+            fill="none" 
+            stroke="currentColor" 
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" v-if="isExpanded(doItem.noDO)" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" v-else />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: Split screen detail view (Active DO details and logs) -->
+    <div v-if="activeNoDO && activeDO" class="xl:col-span-2 space-y-6 xl:sticky xl:top-6 animate-in slide-in-from-right-4 duration-200">
+      <div class="bg-white rounded-xl border border-slate-100 shadow-md p-6 relative overflow-hidden">
+        <!-- Top status bar border accent -->
+        <div 
+          class="absolute top-0 left-0 right-0 h-1.5"
+          :class="{
+            'bg-emerald-500': activeDO.status === 'selesai',
+            'bg-rose-500': activeDO.status === 'gagal',
+            'bg-orange-500': activeDO.status === 'transit',
+            'bg-yellow-400': activeDO.status === 'proses'
+          }"
+        ></div>
+
+        <!-- Banner active DO header -->
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 gap-4">
+          <div class="min-w-0">
+            <span class="text-[10px] font-extrabold text-slate-400 block uppercase tracking-widest">Detail Pelacakan Terbuka</span>
+            <h3 class="text-sm sm:text-base font-extrabold font-mono text-slate-900 flex items-center flex-wrap gap-2">
+              <span>{{ activeDO.noDO }}</span>
+              <span class="text-slate-300 font-sans font-normal">-</span>
+              <span class="bg-[#002d72] text-white px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide font-sans uppercase">
+                {{ getRegionName(activeDO) }}
+              </span>
+              <button @click="copyDO(activeDO.noDO)" class="text-slate-300 hover:text-slate-500 cursor-pointer" title="Salin nomor DO">
+                <svg class="w-4 h-4 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+              </button>
+            </h3>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <ba-status-badge mode="do" :status="activeDO.status"></ba-status-badge>
+            <button 
+              @click="toggleExpand(activeDO.noDO)" 
+              class="cursor-pointer text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
+              title="Tutup Detail"
+            >
+              <svg class="w-5 h-5 stroke-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Split Grid fields -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4.5 border-b border-slate-100 text-xs">
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider mb-0.5">NIM Mahasiswa</span>
+            <span class="font-bold text-slate-800 font-mono" v-text="activeDO.nim"></span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider mb-0.5">Nama Penerima</span>
+            <span class="font-bold text-slate-800 truncate block" v-text="activeDO.nama"></span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider mb-0.5">Ekspedisi</span>
+            <span class="font-bold text-slate-800 truncate block text-xs" :title="activeDO.ekspedisi">{{ activeDO.ekspedisi }}</span>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+            <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider mb-0.5">Tanggal Kirim</span>
+            <span class="font-bold text-slate-800">{{ activeDO.tanggalKirim }}</span>
+          </div>
+        </div>
+
+        <!-- Package list items -->
+        <div class="py-4.5 border-b border-slate-100">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2.5">Detil Paket Bahan Ajar</h4>
+          <div class="bg-[#00479b]/5 p-4 rounded-xl border border-[#00479b]/10">
+            <div class="flex items-center justify-between pb-2 border-b border-[#00479b]/10 mb-2">
+              <span class="font-extrabold text-[#00479b] text-xs uppercase font-display">
+                {{ getPaketName(activeDO.paketId) }}
+              </span>
+              <span class="font-extrabold text-[#00479b] text-sm">
+                {{ activeDO.totalHarga | formatRupiah }}
+              </span>
+            </div>
+            <!-- Bullet lists -->
+            <ul class="text-xs text-slate-600 space-y-1.5 font-medium">
+              <li v-for="item in getPaketItems(activeDO.paketId)" :key="item" class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#00479b]"></span>
+                <span v-text="item"></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TIMELINE -->
+        <div class="py-5 border-b border-slate-100">
+          <h4 class="text-xs font-extrabold text-[#00479b] uppercase tracking-wider mb-4">Timeline Perjalanan:</h4>
+          
+          <div class="relative border-l-2 border-slate-100 pl-5 ml-2.5 space-y-5 flex flex-col pb-1">
+            <div v-for="(log, idx) in sortedTimeline(activeDO.timeline)" :key="log.waktu" class="relative">
+              <!-- Bullet bullet circle -->
+              <span class="absolute -left-[27px] top-1.5 flex items-center justify-center">
+                <!-- Ping highlight dot for current step -->
+                <span v-if="idx === 0" class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="getStatusPingColor(activeDO.status)"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3" :class="getStatusBgColor(activeDO.status)"></span>
+                </span>
+                <span v-else class="h-2 w-2 rounded-full bg-slate-300"></span>
+              </span>
+
+              <!-- Log context -->
+              <div :class="idx === 0 ? 'text-slate-900 font-bold' : 'text-slate-500 font-medium'">
+                <div class="text-[10px] font-mono tracking-tight" :class="idx === 0 ? getStatusTextColor(activeDO.status) : 'text-slate-400'">
+                  {{ log.waktu }}
+                </div>
+                <p class="text-xs leading-relaxed mt-0.5" v-text="log.keterangan"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK TRANSIT CONTROLS -->
+        <div class="pt-5 space-y-3">
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Dokumentasikan Transit Progress</h4>
+          
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input 
+              type="text" 
+              placeholder="Ketik status progress baru, misal: Transit Medan..." 
+              v-model="quickLogs[activeDO.noDO]"
+              @keydown.enter="appendProgress(activeDO)"
+              class="text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 grow focus:border-[#00479b] focus:ring-1 focus:ring-[#00479b] focus:outline-hidden"
+            />
+            <button 
+              @click="appendProgress(activeDO)"
+              class="cursor-pointer px-4 py-2 text-xs font-bold bg-[#fdb913] text-[#00479b] rounded-lg hover:bg-yellow-501 hover:text-[#00387a] transition-all shadow-sm flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Tambah Progress</span>
+            </button>
+          </div>
+
+          <!-- Quick status update dropdown -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100 text-xs mt-2.5 pl-1">
+            <span class="text-[10px] font-extrabold text-slate-400 uppercase">Ubah Status DO Secara Cepat:</span>
+            <select 
+              :value="activeDO.status" 
+              @change="updateStatusAndSync(activeDO.noDO, $event.target.value)"
+              class="text-xs font-bold rounded-lg border border-slate-350 text-slate-700 bg-white px-3 py-1.5 focus:border-[#00479b] focus:outline-hidden min-w-[160px]"
+            >
+              <option value="proses">Baru Diproses</option>
+              <option value="transit">Dalam Transit</option>
+              <option value="selesai">Selesai/Diterima</option>
+              <option value="gagal">Gagal Terkirim</option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

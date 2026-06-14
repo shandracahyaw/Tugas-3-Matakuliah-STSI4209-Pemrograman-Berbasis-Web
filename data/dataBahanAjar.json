@@ -1,0 +1,238 @@
+ {
+  "stokBahanAjar": [
+    {
+      "kode": "MSIM4304",
+      "judul": "Dasar Infrastruktur TI",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Jakarta",
+      "lokasiRak": "A-12",
+      "harga": 48000,
+      "qty": 120,
+      "safety": 50,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-yellow-600'>Informasi Rak A-12:</p><p>Sirkulasi buku sangat tinggi. Lokasi berada di Koridor Tengah. Cetakan ke-3 tahun 2024.</p></div>",
+      "cover": "/assets/img/diti.jpg"
+    },
+    {
+      "kode": "MSIM4307",
+      "judul": "Sistem Pendukung Keputusan",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Jakarta",
+      "lokasiRak": "B-03",
+      "harga": 32000,
+      "qty": 12,
+      "safety": 30,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-red-600'>⚠️ Peringatan Stok Menipis:</p><p>Stok berada di bawah batas aman. Proses reorder dari UT Pusat telah diajukan.</p></div>",
+      "cover": "/assets/img/spk.jpeg"
+    },
+    {
+      "kode": "STSI4309",
+      "judul": "Pemrograman Berbasis Web",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Surabaya",
+      "lokasiRak": "A-05",
+      "harga": 55000,
+      "qty": 85,
+      "safety": 40,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-green-600'>Informasi Rak A-05:</p><p>Stok buku dalam kondisi aman. Cetakan terbaru dengan suplemen bonus.</p></div>",
+      "cover": "/assets/img/pbw.jpg"
+    },
+    {
+      "kode": "MSIM4310",
+      "judul": "Analisis dan Visualisasi Data",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Surabaya",
+      "lokasiRak": "C-09",
+      "harga": 42000,
+      "qty": 0,
+      "safety": 25,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-red-600'>⛔ STOK KOSONG:</p><p>Segera lakukan re-order! Sedang dalam antrean pengiriman ekspedisi cargo UT Pusat.</p></div>",
+      "cover": "/assets/img/avd.jpg"
+    },
+    {
+      "kode": "MSIM4315",
+      "judul": "Data Warehouse",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Bandung",
+      "lokasiRak": "D-11",
+      "harga": 60000,
+      "qty": 140,
+      "safety": 30,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-green-600'>Informasi Rak D-11:</p><p>Aman terkendali. Rak dekat blower udara AC agar bebas lembab.</p></div>",
+      "cover": "/assets/img/dw.jpg"
+    },
+    {
+      "kode": "SATS4121",
+      "judul": "Metode Statistika I",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Medan",
+      "lokasiRak": "A-15",
+      "harga": 49000,
+      "qty": 8,
+      "safety": 20,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-yellow-600'>⚠️ Stok Kritis:</p><p>Tinggal 8 buah tersisa. Segera lakukan penambahan dari gudang wilayah.</p></div>",
+      "cover": "/assets/img/ms.webp"
+    },
+    {
+      "kode": "STDA4101",
+      "judul": "Pengantar Sains Data",
+      "Kategori": "Sains dan Teknologi",
+      "upbjj": "Denpasar",
+      "lokasiRak": "E-24",
+      "harga": 58000,
+      "qty": 50,
+      "safety": 15,
+      "catatanHTML": "<div class='text-xs space-y-1'><p class='font-bold text-green-600'>Rak E-04:</p><p>Kualitas kertas lux, edisi revisi terbaru.</p></div>",
+      "cover": "/assets/img/psd.jpeg"
+    }
+  ],
+  "paketBahanAjar": [
+    {
+      "id": "PKT-FST001",
+      "nama": "Paket S1 Sains Data Semester 5",
+      "harga": 1900000,
+      "items": [
+        "EKMA4483 - E-Business",
+        "ESPA4110 - Pengantar Ekonomi Makro",
+        "SATS4324 - Inferensi Bayesian"
+      ]
+    },
+    {
+      "id": "PKT-FST002",
+      "nama": "Paket S1 Sistem Informasi Semester 5",
+      "harga": 1800000,
+      "items": [
+        "EKMA4111 - Pengantar Bisnis",
+        "MATA4110 - Kalkulus Diferensial",
+        "BING4121 - Basic Reading"
+      ]
+    },
+    {
+      "id": "PKT-FST003",
+      "nama": "Paket S1 Statistika Semester 5",
+      "harga": 1500000,
+      "items": [
+        "BIOL4110 - Biologi Umum",
+        "MSIM4206 - Basis Data",
+        "SPFI4101 - Mekanika dan Kalor"
+      ]
+    }
+  ],
+  "trackingDO": [
+    {
+      "noDO": "DO2026-001",
+      "nim": "043210123",
+      "nama": "Eka Prasetya",
+      "ekspedisi": "JNE Regular",
+      "paketId": "PKT-FST001",
+      "tanggalKirim": "12 Maret 2026",
+      "totalHarga": 1900000,
+      "status": "selesai",
+      "timeline": [
+        {
+          "waktu": "15 Maret 2026 14:32:10",
+          "keterangan": "Paket berhasil diterima oleh yang bersangkutan (Eka Prasetya) di alamat tujuan."
+        },
+        {
+          "waktu": "14 Maret 2026 09:15:33",
+          "keterangan": "Paket sedang dibawa oleh kurir JNE menuju alamat penerima."
+        },
+        {
+          "waktu": "13 Maret 2026 18:40:00",
+          "keterangan": "Paket telah tiba di pusat transit JNE kota Makassar."
+        },
+        {
+          "waktu": "12 Maret 2026 16:00:15",
+          "keterangan": "Paket diserahkan oleh UT Jakarta ke pihak kurir JNE."
+        },
+        {
+          "waktu": "12 Maret 2026 08:30:00",
+          "keterangan": "Pesanan sedang dibuat oleh admin pergudangan UT."
+        }
+      ]
+    },
+    {
+      "noDO": "DO2026-002",
+      "nim": "043210456",
+      "nama": "Dwi Ratnasari",
+      "ekspedisi": "JNE Express",
+      "paketId": "PKT-FST002",
+      "tanggalKirim": "18 April 2026",
+      "totalHarga": 1800000,
+      "status": "gagal",
+      "timeline": [
+        {
+          "waktu": "20 April 2026 17:00:00",
+          "keterangan": "Gagal terkirim: Alamat tidak dikenal/kosong. Paket dikembalikan ke Hub UT Pusat."
+        },
+        {
+          "waktu": "19 April 2026 10:20:12",
+          "keterangan": "Penerima tidak berada di tempat saat kurir mendatangi lokasi."
+        },
+        {
+          "waktu": "18 April 2026 15:45:00",
+          "keterangan": "Paket sedang dibawa kurir express ke alamat pengiriman."
+        },
+        {
+          "waktu": "18 April 2026 11:30:00",
+          "keterangan": "Paket selesai diproses oleh kurir JNE Hub Pusat."
+        },
+        {
+          "waktu": "18 April 2026 09:00:00",
+          "keterangan": "Pesanan sedang dibuat oleh admin pergudangan UT."
+        }
+      ]
+    },
+    {
+      "noDO": "DO2026-003",
+      "nim": "043210789",
+      "nama": "Tri Hapsari",
+      "ekspedisi": "JNE Regular",
+      "paketId": "PKT-FST003",
+      "tanggalKirim": "24 Mei 2026",
+      "totalHarga": 1500000,
+      "status": "transit",
+      "timeline": [
+        {
+          "waktu": "26 Mei 2026 21:12:05",
+          "keterangan": "Paket sedang transit di Gudang Logistik Regional JNE Kota Surabaya."
+        },
+        {
+          "waktu": "25 Mei 2026 11:00:44",
+          "keterangan": "Paket dalam perjalanan darat ekspedisi antar kota."
+        },
+        {
+          "waktu": "24 Mei 2026 14:15:00",
+          "keterangan": "Paket diserahkan oleh Warehouse UT Pusat ke pihak JNE."
+        },
+        {
+          "waktu": "24 Mei 2026 08:30:00",
+          "keterangan": "Pesanan sedang dibuat oleh admin pergudangan UT."
+        }
+      ]
+    },
+    {
+      "noDO": "DO2026-004",
+      "nim": "043210999",
+      "nama": "Catur Wardana",
+      "ekspedisi": "JNE Regular",
+      "paketId": "PKT-FST002",
+      "tanggalKirim": "28 Mei 2026",
+      "totalHarga": 1800000,
+      "status": "proses",
+      "timeline": [
+        {
+          "waktu": "28 Mei 2026 14:22:10",
+          "keterangan": "Pesanan divalidasi oleh Keuangan UT Pusat dan siap dikemas."
+        },
+        {
+          "waktu": "28 Mei 2026 10:45:00",
+          "keterangan": "Pesanan baru diproses."
+        },
+        {
+          "waktu": "28 Mei 2026 08:30:00",
+          "keterangan": "Pesanan sedang dibuat oleh admin pergudangan UT."
+        }
+      ]
+    }
+  ]
+}

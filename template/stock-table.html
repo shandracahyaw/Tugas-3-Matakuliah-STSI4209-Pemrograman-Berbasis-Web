@@ -1,0 +1,496 @@
+<div class="space-y-6">
+  <!-- Title & Controls Row -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Daftar Inventori Stok Bahan Ajar</h2>
+      <p class="text-xs text-slate-500 mt-1">Kelola ketersediaan modul, buku materi pokok, dan lokasi rak regional UT.</p>
+    </div>
+    
+    <!-- Action button to toggle Form Tambah Stok -->
+    <button 
+      @click="toggleFormTambah"
+      class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-[#002d72] text-white text-xs font-semibold rounded-lg hover:bg-[#001f52] shadow-sm transition-all focus:ring-2 focus:ring-blue-100"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      {{ showFormTambah ? 'Tutup Formulir' : 'Tambah Stok Baru' }}
+    </button>
+  </div>
+
+  <!-- FORM TAMBAH STOK BARU (Visually collapsible) -->
+  <div v-show="showFormTambah" class="bg-slate-50/50 rounded-xl p-5 border border-slate-100 shadow-xs animate-in slide-in-from-top-4 duration-200">
+    <div class="flex items-center justify-between border-b border-slate-200/60 pb-3 mb-4">
+      <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#002d72]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        Formulir Tambah Stok Bahan Ajar
+      </h3>
+      <span class="text-[10px] text-slate-400 font-medium">*Urutan input sesuai urutan kolom tabel</span>
+    </div>
+
+    <!-- Alert Validation Error -->
+    <div v-if="formErr" class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2 text-xs text-rose-700">
+      <svg class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+      <div>
+        <p class="font-semibold">Kesalahan Validasi:</p>
+        <p v-text="formErr"></p>
+      </div>
+    </div>
+
+    <!-- Form Inputs Row in exact column sequence -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" @keydown.enter="submitTambahForm">
+      
+      <!-- 1. Cover Book -->
+      <div class="space-y-1 md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-700">1. Cover Buku (Pilih file / galeri)</label>
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-8.5 rounded-md bg-slate-100 border border-slate-200 shrink-0 overflow-hidden flex items-center justify-center">
+            <img v-if="newBook.cover" :src="newBook.cover" class="h-full w-full object-cover" referrerpolicy="no-referrer">
+            <svg v-else class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a1 1 0 011.414 0L16 17m0 10l-4-4m4-4l4-4"/>
+            </svg>
+          </div>
+          <input 
+            type="file" 
+            accept="image/*"
+            @change="handleCoverUpload"
+            class="text-xs text-slate-500 file:mr-2 file:py-1 file:px-2 file:border-0 file:rounded-md file:bg-slate-200 file:text-slate-700 file:text-xs file:font-semibold hover:file:bg-slate-300 cursor-pointer"
+          />
+        </div>
+      </div>
+
+      <!-- 2. Kode & Judul -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">2a. Kode Buku</label>
+        <input 
+          v-model="newBook.kode" 
+          type="text" 
+          placeholder="Contoh: EKMA4111" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">2b. Judul Buku</label>
+        <input 
+          v-model="newBook.judul" 
+          type="text" 
+          placeholder="Contoh: Pengantar Bisnis" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <!-- 3. Kategori -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">3. Kategori Mata Kuliah</label>
+        <select 
+          v-model="newBook.Kategori"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        >
+          <option value="">-- Pilih Kategori --</option>
+          <option value="Ekonomi">Ekonomi</option>
+          <option value="Sains dan Teknologi">Sains dan Teknologi</option>
+          <option value="Keguruan dan Ilmu Pendidikan">Keguruan dan Ilmu Pendidikan</option>
+          <option value="Hukum dan Sosial">Hukum dan Sosial</option>
+        </select>
+      </div>
+
+      <!-- 4. UT-Daerah (UPBJJ) -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">4. UT-Daerah (UPBJJ)</label>
+        <select 
+          v-model="newBook.upbjj"
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        >
+          <option value="">-- Pilih UPBJJ --</option>
+          <option value="Jakarta">Jakarta</option>
+          <option value="Surabaya">Surabaya</option>
+          <option value="Bandung">Bandung</option>
+          <option value="Medan">Medan</option>
+          <option value="Denpasar">Denpasar</option>
+          <option value="Makassar">Makassar</option>
+        </select>
+      </div>
+
+      <!-- 5. Lokasi Rak -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">5. Lokasi Rak</label>
+        <input 
+          v-model="newBook.lokasiRak" 
+          type="text" 
+          placeholder="Contoh: A-12" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <!-- 6. Harga -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">6. Harga Buku (Rp)</label>
+        <input 
+          v-model.number="newBook.harga" 
+          type="number" 
+          placeholder="Contoh: 45000" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <!-- 7. Jumlah Stok Qty -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">7. Jumlah Stok (Qty)</label>
+        <input 
+          v-model.number="newBook.qty" 
+          type="number" 
+          placeholder="Jumlah buah" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <!-- 8. Safety Stock (Safety) -->
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">8. Batas Minim (Safety)</label>
+        <input 
+          v-model.number="newBook.safety" 
+          type="number" 
+          placeholder="Safety stock" 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+
+      <!-- Catatan Preview HTML -->
+      <div class="space-y-1 md:col-span-2">
+        <label class="block text-xs font-semibold text-slate-700">Catatan Info Tambahan (HTML)</label>
+        <input 
+          v-model="newBook.catatanHTML"
+          type="text" 
+          placeholder="Contoh: <strong>Penting:</strong> Edisi revisi terbaru." 
+          class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 placeholder:text-slate-400 focus:border-[#002d72] focus:ring-1 focus:ring-[#002d72]/30 focus:outline-hidden"
+        />
+      </div>
+      
+      <!-- Submit Button Column -->
+      <div class="flex items-end justify-end gap-2 md:col-span-4 pt-2">
+        <button 
+          @click="resetTambahForm"
+          class="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+        >
+          Reset Form
+        </button>
+        <button 
+          @click="submitTambahForm"
+          class="cursor-pointer rounded-lg bg-[#002d72] text-white px-5 py-2 text-xs font-semibold hover:bg-[#001f52] transition-colors shadow-sm flex items-center gap-1.5"
+        >
+          <!-- Save Icon -->
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+          </svg>
+          Simpan (Enter)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONTROL BAR: FILTERS, DEPENDENT OPTION & SORTING -->
+  <div class="bg-white rounded-xl p-4 shadow-2xs border border-slate-100 flex flex-col gap-4">
+    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      
+      <!-- Left side: Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full lg:w-auto grow">
+        <!-- Filter 1: UT-Daerah (UPBJJ) -->
+        <div class="space-y-1">
+          <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">UT-Daerah (UPBJJ)</label>
+          <select 
+            v-model="filters.upbjj"
+            class="w-full text-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-800 focus:border-[#ffcc00] focus:ring-1 focus:ring-[#ffcc00] focus:outline-hidden"
+          >
+            <option value="">Semua Wilayah</option>
+            <option v-for="upb in upbjjList" :value="upb" :key="upb" v-text="upb"></option>
+          </select>
+        </div>
+
+        <!-- Filter 2: Dependent Kategori (appears/activates ONLY if UPBJJ chosen) -->
+        <div class="space-y-1">
+          <label class="block text-[10px] uppercase tracking-wider font-bold text-slate-400">Kategori Mata Kuliah</label>
+          <select 
+            v-model="filters.kategori"
+            :disabled="!filters.upbjj"
+            class="w-full text-xs rounded-lg border border-slate-300 px-3 py-1.5 text-slate-800 focus:border-[#ffcc00] focus:ring-1 focus:ring-[#ffcc00] focus:outline-hidden transition-all disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200"
+          >
+            <!-- Check if upbjj is selected -->
+            <option v-if="!filters.upbjj" value="">Pilih UPBJJ dulu</option>
+            <template v-else>
+              <option value="">Semua Kategori ({{ filters.upbjj }})</option>
+              <option v-for="cat in availableCategoriesForSelectedUpbjj" :value="cat" :key="cat" v-text="cat"></option>
+            </template>
+          </select>
+        </div>
+
+        <!-- Filter 3: Warning Re-Order Toggle -->
+        <div class="flex items-center gap-2 pt-5 sm:pt-4">
+          <label class="relative flex items-center cursor-pointer select-none">
+            <input 
+              v-model="filters.warningOnly"
+              type="checkbox"
+              class="sr-only peer"
+            />
+            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-rose-600"></div>
+            <span class="ml-2 text-xs font-semibold text-slate-700">Butuh Reorder BM</span>
+          </label>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="flex items-end">
+          <button 
+            @click="resetFilters"
+            class="cursor-pointer w-full text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-300 rounded-lg py-1.5 px-3 hover:bg-slate-100 transition-colors flex items-center justify-center gap-1"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"/>
+            </svg>
+            Reset Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Right side: Sorting Menu -->
+      <div class="flex items-center gap-2 shrink-0 w-full lg:w-auto justify-end border-t lg:border-t-0 pt-3 lg:pt-0">
+        <span class="text-xs text-slate-400 font-semibold uppercase">Urutkan:</span>
+        <select 
+          v-model="sorting.key"
+          class="text-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 focus:border-[#002d72] focus:outline-hidden"
+        >
+          <option value="judul">Judul Mata Kuliah</option>
+          <option value="qty">Jumlah Stok</option>
+          <option value="harga">Harga</option>
+        </select>
+        <button 
+          @click="sorting.ascending = !sorting.ascending"
+          class="cursor-pointer rounded-lg border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-50 transition-colors"
+          :title="sorting.ascending ? 'Kecil ke Besar' : 'Besar ke Kecil'"
+        >
+          <svg v-if="sorting.ascending" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+          </svg>
+          <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4 4m0 0l-4 4m4-4V4" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TABLE VIEWPALETT -->
+  <div class="bg-white rounded-xl shadow-2xs border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-100 text-slate-400 text-[10px] uppercase font-bold tracking-wider">
+            <th class="py-3 px-4">No</th>
+            <th class="py-3 px-4">Cover</th>
+            <th class="py-3 px-4">Kode &amp; Nama Mata Kuliah</th>
+            <th class="py-3 px-4">Kategori</th>
+            <th class="py-3 px-4">UT-Daerah</th>
+            <th class="py-3 px-4">Lokasi Rak</th>
+            <th class="py-3 px-4">Harga</th>
+            <th class="py-3 px-4 text-center">Stok (Aman)</th>
+            <th class="py-3 px-4 text-center">Status (Hover Info)</th>
+            <th class="py-3 px-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700 text-xs">
+          <!-- Empry state rendering -->
+          <tr v-if="filteredAndSortedItems.length === 0">
+            <td colspan="10" class="py-12 text-center text-slate-400">
+              <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25-3v13.5m0-13.5L10.5 4.5M12 3l1.5 1.5M20.25 7.5H3.75m16.5 0c.342 0 .652-.14.882-.325A1.125 1.125 0 0020 6.25c0-.621-.504-1.125-1.125-1.125H5.125C4.504 5.125 4 5.626 4 6.25a1.125 1.125 0 00.325.825c.23.185.54.325.882.325"/>
+              </svg>
+              Tebal kosong. Tidak ada bahan ajar yang sesuai dengan pencarian atau filter Anda.
+            </td>
+          </tr>
+
+          <!-- Items Row -->
+          <tr v-for="(item, idx) in filteredAndSortedItems" :key="item.kode" :class="editingItemKey === item.kode ? 'bg-amber-50/40' : 'hover:bg-slate-50/60 transition-colors'">
+            <td class="py-3 px-4 font-mono text-slate-400" v-text="idx + 1"></td>
+            
+            <!-- Cover -->
+            <td class="py-3 px-4">
+              <div class="relative group h-12 w-9 rounded-md border border-slate-200 bg-slate-100 overflow-hidden shadow-2xs hover:scale-105 transition-transform duration-150">
+                <img :src="item.cover" class="h-full w-full object-cover" referrerpolicy="no-referrer">
+              </div>
+            </td>
+
+            <!-- Kode & Nama -->
+            <td class="py-3 px-4 font-medium text-slate-900">
+              <!-- Regular Display Mode -->
+              <template v-if="editingItemKey !== item.kode">
+                <div class="font-mono text-[11px] text-[#002d72] font-semibold" v-text="item.kode"></div>
+                <div class="text-xs font-semibold" v-text="item.judul"></div>
+              </template>
+              <!-- Editing Mode -->
+              <template v-else>
+                <div class="space-y-1">
+                  <input v-model="editForm.kode" type="text" disabled class="w-full text-xs font-mono rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-slate-500" />
+                  <input v-model="editForm.judul" type="text" @keydown.enter="saveEdit" class="w-full text-xs rounded-md border border-slate-300 bg-white px-2 py-1 text-slate-900 focus:outline-[#002d72]" />
+                </div>
+              </template>
+            </td>
+
+            <!-- Kategori -->
+            <td class="py-3 px-4">
+              <template v-if="editingItemKey !== item.kode">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium" v-text="item.Kategori"></span>
+              </template>
+              <template v-else>
+                <select v-model="editForm.Kategori" class="text-xs rounded-md border border-slate-300 bg-white px-2 py-1 focus:outline-[#002d72]">
+                  <option value="Ekonomi">Ekonomi</option>
+                  <option value="Sains dan Teknologi">Sains dan Teknologi</option>
+                  <option value="Keguruan dan Ilmu Pendidikan">Keguruan dan Ilmu Pendidikan</option>
+                  <option value="Hukum dan Sosial">Hukum dan Sosial</option>
+                </select>
+              </template>
+            </td>
+
+            <!-- UT Daerah -->
+            <td class="py-3 px-4">
+              <template v-if="editingItemKey !== item.kode">
+                <span class="font-semibold text-slate-700" v-text="item.upbjj"></span>
+              </template>
+              <template v-else>
+                <select v-model="editForm.upbjj" class="text-xs rounded-md border border-slate-300 bg-white px-2 py-1 focus:outline-[#002d72]">
+                  <option value="Jakarta">Jakarta</option>
+                  <option value="Surabaya">Surabaya</option>
+                  <option value="Bandung">Bandung</option>
+                  <option value="Medan">Medan</option>
+                  <option value="Denpasar">Denpasar</option>
+                  <option value="Makassar">Makassar</option>
+                </select>
+              </template>
+            </td>
+
+            <!-- Lokasi Rak -->
+            <td class="py-3 px-4 font-mono font-bold text-slate-600">
+              <template v-if="editingItemKey !== item.kode">
+                <span v-text="item.lokasiRak"></span>
+              </template>
+              <template v-else>
+                <input v-model="editForm.lokasiRak" type="text" @keydown.enter="saveEdit" class="w-20 text-xs text-center rounded-md border border-slate-300 bg-white px-1 py-1 text-slate-900 focus:outline-[#002d72] focus:ring-0" />
+              </template>
+            </td>
+
+            <!-- Harga (must format with filter) -->
+            <td class="py-3 px-4 font-semibold text-slate-900">
+              <template v-if="editingItemKey !== item.kode">
+                <span>{{ item.harga | formatRupiah }}</span>
+              </template>
+              <template v-else>
+                <input v-model.number="editForm.harga" type="number" @keydown.enter="saveEdit" class="w-24 text-xs rounded-md border border-slate-300 bg-white px-2 py-1 text-slate-900 focus:outline-[#002d72] focus:ring-0" />
+              </template>
+            </td>
+
+            <!-- Qty / Safety (must format with filter) -->
+            <td class="py-3 px-4 text-center">
+              <template v-if="editingItemKey !== item.kode">
+                <div>
+                  <span class="font-bold text-slate-900" :class="item.qty < item.safety ? 'text-rose-600 font-extrabold' : ''">{{ item.qty | formatBuah }}</span>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">Min: {{ item.safety | formatBuah }}</span>
+                </div>
+              </template>
+              <template v-else>
+                <div class="space-y-1.5 flex flex-col items-center">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-slate-400 w-8">Stok:</span>
+                    <input v-model.number="editForm.qty" type="number" @keydown.enter="saveEdit" class="w-[60px] text-center text-xs rounded-md border border-slate-300 bg-white px-1 py-0.5 text-slate-900 focus:outline-[#002d72]" />
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-slate-400 w-8">Batas:</span>
+                    <input v-model.number="editForm.safety" type="number" @keydown.enter="saveEdit" class="w-[60px] text-center text-xs rounded-md border border-slate-300 bg-white px-1 py-0.5 text-slate-900 focus:outline-[#002d72]" />
+                  </div>
+                </div>
+              </template>
+            </td>
+
+            <!-- Status with Tooltip/Preview HTML Mouse Enter Trigger -->
+            <td class="py-3 px-4 text-center relative">
+              <div 
+                class="inline-block cursor-help py-1"
+                @mouseenter="hoverItem(item, $event)"
+                @mouseleave="unhoverItem"
+              >
+                <ba-status-badge mode="stock" :qty="item.qty" :safety="item.safety"></ba-status-badge>
+              </div>
+            </td>
+
+            <!-- Action column -->
+            <td class="py-3 px-4 text-right">
+              <div class="flex items-center justify-end gap-1.5">
+                <!-- Regular Action Buttons -->
+                <template v-if="editingItemKey !== item.kode">
+                  <button 
+                    @click="initEdit(item)"
+                    class="cursor-pointer p-1.5 bg-slate-50 border border-slate-200 text-slate-600 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-100 rounded-lg transition-colors"
+                    title="Edit item ini"
+                  >
+                    <!-- Edit Pencil SVG -->
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                    </svg>
+                  </button>
+                  <button 
+                    @click="requestDelete(item)"
+                    class="cursor-pointer p-1.5 bg-slate-50 border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-100 rounded-lg transition-colors"
+                    title="Hapus item ini"
+                  >
+                    <!-- Trash Bin SVG -->
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </template>
+
+                <!-- Save/Cancel Editing Buttons -->
+                <template v-else>
+                  <button 
+                    @click="saveEdit"
+                    class="cursor-pointer p-1.5 bg-emerald-500 border border-emerald-600 text-white hover:bg-emerald-600 rounded-lg transition-colors"
+                    title="Simpan perubahan (Enter)"
+                  >
+                    <!-- check mark SVG -->
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <button 
+                    @click="cancelEdit"
+                    class="cursor-pointer p-1.5 bg-slate-200 border border-slate-300 text-slate-700 hover:bg-slate-300 rounded-lg transition-colors"
+                    title="Batalkan"
+                  >
+                    <!-- cross mark SVG -->
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </template>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FLOATING HOVER PREVIEW/TOOLTIP CARD -->
+  <div 
+    v-show="activeTooltip" 
+    class="absolute z-50 bg-white p-3.5 rounded-xl shadow-xl border border-slate-100 max-w-sm pointer-events-none animate-in fade-in zoom-in-95 duration-100"
+    :style="tooltipStyle"
+  >
+    <div v-if="activeTooltip" v-html="activeTooltip.catatanHTML"></div>
+    <!-- Small arrow pointing from tooltip -->
+    <div class="absolute w-2.5 h-2.5 bg-white border-b border-r border-slate-100 rotate-45 top-full -mt-1 left-5 shadow-xs"></div>
+  </div>
+</div>
